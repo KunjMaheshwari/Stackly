@@ -157,6 +157,15 @@ export class ExecutionJobManager {
     return true;
   }
 
+  killAllJobs(): number {
+    let count = 0;
+    for (const job of this.activeJobs.values()) {
+      job.kill();
+      count++;
+    }
+    return count;
+  }
+
   startJob(options: StartJobOptions): ActiveJob | null {
     if (this.activeJobs.size >= config.maxConcurrentJobs) {
       options.onError?.('Execution queue is full. Please wait for an active job to complete.');
@@ -245,6 +254,11 @@ export class ExecutionJobManager {
 
     if (runtimeMode === 'docker') {
       const allowNetwork = isBuildAction; // Maven/Gradle & API tests may need network; DSA runs with --network=none
+      const memoryMb = isBuildAction ? Math.max(config.maxMemoryMb, 1024) : config.maxMemoryMb;
+      const pidsLimit = isBuildAction ? Math.max(config.maxPids, 192) : config.maxPids;
+      const tmpfsOpt = isBuildAction
+        ? '/tmp:rw,exec,nosuid,size=256m'
+        : '/tmp:rw,noexec,nosuid,size=128m';
       spawnCmd = 'docker';
       spawnArgs = [
         'run',
@@ -255,12 +269,12 @@ export class ExecutionJobManager {
         '--user',
         '1001:1001',
         `--cpus=${config.maxCpus}`,
-        `--memory=${config.maxMemoryMb}m`,
-        `--pids-limit=${config.maxPids}`,
+        `--memory=${memoryMb}m`,
+        `--pids-limit=${pidsLimit}`,
         '--cap-drop=ALL',
         '--security-opt=no-new-privileges',
         '--tmpfs',
-        '/tmp:rw,noexec,nosuid,size=128m',
+        tmpfsOpt,
         `--network=${allowNetwork ? 'bridge' : 'none'}`,
         '-v',
         `${workspaceDir}:/workspace`,
@@ -433,11 +447,11 @@ export class ExecutionJobManager {
       }
       switch (action) {
         case 'gradle-build':
-          return 'gradle --no-daemon build';
+          return 'gradle --no-daemon --no-watch-fs build';
         case 'gradle-test':
           return safeTestFilter
-            ? `gradle --no-daemon test --tests '${safeTestFilter}'`
-            : 'gradle --no-daemon test';
+            ? `gradle --no-daemon --no-watch-fs test --tests '${safeTestFilter}'`
+            : 'gradle --no-daemon --no-watch-fs test';
       }
     }
 
@@ -447,7 +461,14 @@ export class ExecutionJobManager {
 
   private terminateJobProcess(job: ActiveJob): void {
     if (job.runtimeMode === 'docker' && job.containerName) {
-      spawn('docker', ['rm', '-f', job.containerName], { stdio: 'ignore' });
+      try {
+        execFileSync('docker', ['rm', '-f', job.containerName], {
+          stdio: 'ignore',
+          timeout: 5000,
+        });
+      } catch {
+        // Container may already be removed by --rm
+      }
     }
     if (job.child && job.child.pid) {
       try {

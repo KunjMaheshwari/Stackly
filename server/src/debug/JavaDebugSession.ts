@@ -96,6 +96,22 @@ export function parseJdbLocalsOutput(output: string): DebugVariable[] {
   return variables;
 }
 
+const MAX_CONCURRENT_DEBUG_SESSIONS = 4;
+const activeDebugSessions = new Set<JavaDebugSession>();
+
+export function getActiveDebugSessionCount(): number {
+  return activeDebugSessions.size;
+}
+
+export function killAllDebugSessions(): number {
+  let count = 0;
+  for (const session of activeDebugSessions) {
+    session.stop();
+    count++;
+  }
+  return count;
+}
+
 export class JavaDebugSession {
   readonly id = uuidv4();
   private workspaceDir: string | null = null;
@@ -120,6 +136,14 @@ export class JavaDebugSession {
     files: Array<{ path: string; content: string }>;
     breakpoints: DebugBreakpoint[];
   }): Promise<void> {
+    if (activeDebugSessions.size >= MAX_CONCURRENT_DEBUG_SESSIONS) {
+      this.emit({
+        type: 'error',
+        message: `Maximum concurrent debug sessions (${MAX_CONCURRENT_DEBUG_SESSIONS}) reached. Close an existing debug session and retry.`,
+      });
+      return;
+    }
+    activeDebugSessions.add(this);
     const validation = validateProjectFiles(options.files, {
       maxFiles: config.maxProjectFiles,
       maxFileSizeBytes: config.maxFileSizeBytes,
@@ -486,6 +510,7 @@ export class JavaDebugSession {
   }
 
   private cleanup(): void {
+    activeDebugSessions.delete(this);
     if (this.closed) return;
     this.closed = true;
     if (this.sessionTimer) {

@@ -16,6 +16,7 @@ import {
   analyzeJavaProjectWithJavac,
   detectLspCapabilities,
 } from '../lsp/JavaLanguageServerBridge.js';
+import { getActiveDebugSessionCount } from '../debug/JavaDebugSession.js';
 
 export const apiRouter = Router();
 
@@ -26,6 +27,7 @@ apiRouter.get('/health', (_req: Request, res: Response) => {
     status: 'ok',
     service: 'devspace-ide-server',
     activeJobs: jobManager.getActiveJobCount(),
+    activeDebugSessions: getActiveDebugSessionCount(),
     capabilities,
     lsp,
     timestamp: new Date().toISOString(),

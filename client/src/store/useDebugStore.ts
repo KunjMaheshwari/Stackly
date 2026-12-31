@@ -6,6 +6,7 @@ import {
   DebugVariable,
   Project,
 } from '@devspace/shared';
+import { getDebugWebSocketUrl } from '@/lib/api';
 
 export interface WatchEntry {
   expression: string;
@@ -42,11 +43,6 @@ interface DebugState {
 }
 
 let debugWs: WebSocket | null = null;
-
-function getDebugWebSocketUrl(): string {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws/debug`;
-}
 
 function sendDebugMsg(payload: object) {
   if (debugWs && debugWs.readyState === WebSocket.OPEN) {

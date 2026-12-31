@@ -12,9 +12,12 @@ export interface ServerHealth {
   };
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const WS_BASE = (import.meta.env.VITE_WS_BASE_URL || '').replace(/\/+$/, '');
+
 export async function fetchServerHealth(): Promise<ServerHealth | null> {
   try {
-    const res = await fetch('/api/health');
+    const res = await fetch(`${API_BASE}/api/health`);
     if (!res.ok) return null;
     return (await res.json()) as ServerHealth;
   } catch {
@@ -23,8 +26,15 @@ export async function fetchServerHealth(): Promise<ServerHealth | null> {
 }
 
 export function getExecutionWebSocketUrl(): string {
+  if (WS_BASE) return `${WS_BASE}/ws/execute`;
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${window.location.host}/ws/execute`;
+}
+
+export function getDebugWebSocketUrl(): string {
+  if (WS_BASE) return `${WS_BASE}/ws/debug`;
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}/ws/debug`;
 }
 
 export interface ApiProxyRequest {
@@ -43,7 +53,7 @@ export interface ApiProxyResponse {
 }
 
 export async function sendApiProxyRequest(payload: ApiProxyRequest): Promise<ApiProxyResponse> {
-  const res = await fetch('/api/proxy', {
+  const res = await fetch(`${API_BASE}/api/proxy`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
