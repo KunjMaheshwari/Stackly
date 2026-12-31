@@ -17,6 +17,7 @@ import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useExecutionStore } from '@/store/useExecutionStore';
 import { useDebugStore } from '@/store/useDebugStore';
 import { useUIStore } from '@/store/useUIStore';
+import { StacklyLogo } from '@/components/brand/StacklyLogo';
 import {
   organizeJavaImports,
   registerJavaLanguageService,
@@ -534,7 +535,8 @@ export const EditorPane: React.FC = () => {
           </>
         ) : (
           /* Minimalist Empty State */
-          <div className="flex h-full w-full flex-col items-center justify-center bg-bg-editor text-text-secondary select-none">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-bg-editor text-text-secondary select-none">
+            <StacklyLogo variant="mark" size="md" className="opacity-75" />
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-8">
                 <span className="text-text-secondary">Open file</span>

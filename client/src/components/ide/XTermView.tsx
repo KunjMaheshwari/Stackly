@@ -63,7 +63,7 @@ export const XTermView: React.FC = () => {
       // Container might not be laid out yet
     }
 
-    term.writeln('\x1b[35mDevSpace\x1b[0m \x1b[90mJava 21 Terminal — press ⌘↵ to run, type here for stdin.\x1b[0m');
+    term.writeln('\x1b[35mStackly\x1b[0m \x1b[90mJava 21 Terminal — press ⌘↵ to run, type here for stdin.\x1b[0m');
 
     term.onData((data) => {
       if (data === '\x03') {

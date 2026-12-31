@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, Minimize2, Sparkles, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export const JsonFormatter: React.FC = () => {
-  const [input, setInput] = useState('{\n  "service": "DevSpace IDE",\n  "java": 21,\n  "workspaces": ["DSA", "UI Testing", "API Testing"]\n}');
+  const [input, setInput] = useState('{\n  "service": "Stackly",\n  "java": 21,\n  "workspaces": ["DSA", "UI Testing", "API Testing"]\n}');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 

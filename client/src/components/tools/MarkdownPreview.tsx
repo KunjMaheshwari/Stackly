@@ -3,7 +3,7 @@ import { marked } from 'marked';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { Button } from '@/components/ui/Button';
 
-const SAMPLE_MD = `# DevSpace IDE Notes
+const SAMPLE_MD = `# Stackly Notes
 
 Write **Markdown** with tables, lists, and Java code blocks.
 

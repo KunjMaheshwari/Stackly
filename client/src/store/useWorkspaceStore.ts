@@ -175,7 +175,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
     },
 
     resetDsaMainFile: () => {
-      const defaultMain = `public class Main {\n    public static void main(String[] args) {\n        // Write your solution here\n        System.out.println("Hello from DevSpace IDE!");\n    }\n}\n`;
+      const defaultMain = `public class Main {\n    public static void main(String[] args) {\n        // Write your solution here\n        System.out.println("Hello from Stackly!");\n    }\n}\n`;
       mutateActiveProject((p) => {
         const hasMain = p.files.some((f) => f.path === 'src/Main.java');
         const files = hasMain

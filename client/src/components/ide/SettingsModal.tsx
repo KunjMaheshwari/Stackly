@@ -3,6 +3,8 @@ import { Palette, Code2, Terminal, SlidersHorizontal, RotateCcw } from 'lucide-r
 import { WorkspaceType } from '@devspace/shared';
 import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
+import { StacklyLogo } from '@/components/brand/StacklyLogo';
+import { STACKLY_BRAND } from '@/config/brand';
 import { useUIStore } from '@/store/useUIStore';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +18,7 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNod
 ];
 
 const ACCENTS: Array<{ id: 'violet' | 'blue' | 'emerald' | 'amber'; label: string; hex: string }> = [
-  { id: 'violet', label: 'Amethyst', hex: '#A78BFA' },
+  { id: 'violet', label: 'Stackly Purple', hex: '#8B5CF6' },
   { id: 'blue', label: 'Cobalt', hex: '#60A5FA' },
   { id: 'emerald', label: 'Emerald', hex: '#34D399' },
   { id: 'amber', label: 'Amber', hex: '#FBBF24' },
@@ -37,8 +39,8 @@ export const SettingsModal: React.FC = () => {
     <Dialog
       open={settingsModalOpen}
       onClose={() => setSettingsModalOpen(false)}
-      title="Settings"
-      description="Preferences are saved automatically to IndexedDB."
+      title="Stackly Settings"
+      description={`${STACKLY_BRAND.tagline} · Preferences are saved locally.`}
       className="max-w-2xl"
     >
       <div className="flex flex-col sm:flex-row gap-4 min-h-[320px]">
@@ -60,7 +62,8 @@ export const SettingsModal: React.FC = () => {
             </button>
           ))}
 
-          <div className="hidden sm:block mt-auto pt-3 border-t border-border-subtle">
+          <div className="hidden sm:block mt-auto pt-3 border-t border-border-subtle space-y-2.5">
+            <StacklyLogo variant="lockup" size="xs" />
             <Button variant="ghost" size="xs" onClick={resetSettings} className="w-full justify-start">
               <RotateCcw className="h-3 w-3" />
               Reset Defaults

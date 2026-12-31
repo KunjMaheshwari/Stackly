@@ -17,9 +17,10 @@ describe('DevSpace Frontend Components & Workspaces', () => {
     });
   });
 
-  it('renders Dashboard with all three dedicated workspaces', () => {
+  it('renders Dashboard with Stackly branding and all three dedicated workspaces', () => {
     render(<Dashboard />);
-    expect(screen.getByText('DevSpace IDE')).toBeInTheDocument();
+    expect(screen.getByAltText('Stackly')).toBeInTheDocument();
+    expect(screen.getByText('Your Personal Engineering Workspace')).toBeInTheDocument();
     expect(screen.getByTestId('workspace-card-dsa')).toBeInTheDocument();
     expect(screen.getByTestId('workspace-card-ui-testing')).toBeInTheDocument();
     expect(screen.getByTestId('workspace-card-api-testing')).toBeInTheDocument();
@@ -211,7 +212,7 @@ return list;
     store.resetDsaMainFile();
     const active = useWorkspaceStore.getState().getActiveProject();
     expect(active?.files.find((f) => f.path === 'src/Main.java')?.content).toContain(
-      'Hello from DevSpace IDE!'
+      'Hello from Stackly!'
     );
     expect(useWorkspaceStore.getState().projects.length).toBe(2);
   });

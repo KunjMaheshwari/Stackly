@@ -117,10 +117,10 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
     });
 
     const filterSuffix = testFilter ? ` [${testFilter}]` : '';
-    const header = `\r\n\x1b[35m[DevSpace]\x1b[0m Starting ${action}${filterSuffix} for ${project.name}...\r\n`;
+    const header = `\r\n\x1b[35m[Stackly]\x1b[0m Starting ${action}${filterSuffix} for ${project.name}...\r\n`;
     writeToTerminal(header);
     set((s) => ({
-      outputLog: s.outputLog + `\n[DevSpace] Starting ${action}${filterSuffix} for ${project.name}...\n`,
+      outputLog: s.outputLog + `\n[Stackly] Starting ${action}${filterSuffix} for ${project.name}...\n`,
     }));
 
     const ws = new WebSocket(getExecutionWebSocketUrl());
@@ -183,7 +183,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
               ? 'TERMINATED'
               : `exit code ${msg.metrics.exitCode}`;
           writeToTerminal(
-            `\r\n${statusColor}[DevSpace] Process finished (${statusNote}) in ${msg.metrics.durationMs}ms\x1b[0m\r\n`
+            `\r\n${statusColor}[Stackly] Process finished (${statusNote}) in ${msg.metrics.durationMs}ms\x1b[0m\r\n`
           );
 
           const entry: ExecutionHistoryEntry = {
@@ -208,7 +208,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
             history: [entry, ...s.history].slice(0, 15),
             outputLog:
               s.outputLog +
-              `\n[DevSpace] Process finished (${statusNote}) in ${msg.metrics.durationMs}ms\n`,
+              `\n[Stackly] Process finished (${statusNote}) in ${msg.metrics.durationMs}ms\n`,
           }));
           ws.close();
           if (activeWs === ws) activeWs = null;
@@ -216,12 +216,12 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
         }
 
         case 'error':
-          writeToTerminal(`\r\n\x1b[31m[DevSpace Error] ${msg.message}\x1b[0m\r\n`);
+          writeToTerminal(`\r\n\x1b[31m[Stackly Error] ${msg.message}\x1b[0m\r\n`);
           set((s) => ({
             isRunning: false,
             activeAction: null,
             jobId: null,
-            outputLog: s.outputLog + `\n[DevSpace Error] ${msg.message}\n`,
+            outputLog: s.outputLog + `\n[Stackly Error] ${msg.message}\n`,
           }));
           ws.close();
           if (activeWs === ws) activeWs = null;
@@ -231,7 +231,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
 
     ws.onerror = () => {
       writeToTerminal(
-        `\r\n\x1b[31m[DevSpace] Could not connect to execution server. Ensure backend is running on port 4000.\x1b[0m\r\n`
+        `\r\n\x1b[31m[Stackly] Could not connect to execution server. Ensure backend is running on port 4000.\x1b[0m\r\n`
       );
       set({ isRunning: false, activeAction: null, jobId: null });
     };
@@ -253,7 +253,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
   stopExecution: () => {
     if (activeWs && activeWs.readyState === WebSocket.OPEN) {
       activeWs.send(JSON.stringify({ type: 'kill' }));
-      writeToTerminal('\r\n\x1b[33m[DevSpace] Stopping process...\x1b[0m\r\n');
+      writeToTerminal('\r\n\x1b[33m[Stackly] Stopping process...\x1b[0m\r\n');
     } else {
       set({ isRunning: false, activeAction: null, jobId: null });
     }

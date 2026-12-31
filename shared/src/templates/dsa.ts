@@ -21,7 +21,7 @@ export const dsaJavaTemplate: ProjectTemplate = {
         content: `public class Main {
     public static void main(String[] args) {
         // Write your solution here
-        System.out.println("Hello from DevSpace IDE!");
+        System.out.println("Hello from Stackly!");
     }
 }
 `,

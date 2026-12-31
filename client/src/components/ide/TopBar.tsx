@@ -22,7 +22,7 @@ import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useExecutionStore } from '@/store/useExecutionStore';
 import { useDebugStore } from '@/store/useDebugStore';
 import { useUIStore } from '@/store/useUIStore';
-import { DevSpaceLogo } from '@/components/ui/DevSpaceLogo';
+import { StacklyLogo } from '@/components/brand/StacklyLogo';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { exportProjectAsZip } from '@/lib/zip';
@@ -126,10 +126,15 @@ export const TopBar: React.FC = () => {
         <button
           onClick={closeProjectToDashboard}
           title="Back to Dashboard"
-          className="flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-xs font-semibold text-text-primary hover:bg-bg-hover transition-colors duration-100"
+          aria-label="Stackly Dashboard"
+          className="flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 hover:bg-bg-hover transition-colors duration-100"
         >
-          <DevSpaceLogo className="h-4 w-4" />
-          <span className="hidden sm:inline tracking-tight">DevSpace</span>
+          <span className="sm:hidden">
+            <StacklyLogo variant="mark" size="xs" />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <StacklyLogo variant="lockup" size="xs" />
+          </span>
         </button>
 
         <span className="text-border-strong text-xs">/</span>

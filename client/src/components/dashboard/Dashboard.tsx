@@ -19,7 +19,8 @@ import {
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useExecutionStore } from '@/store/useExecutionStore';
 import { useUIStore } from '@/store/useUIStore';
-import { DevSpaceLogo } from '@/components/ui/DevSpaceLogo';
+import { StacklyLogo } from '@/components/brand/StacklyLogo';
+import { STACKLY_BRAND } from '@/config/brand';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Dialog } from '@/components/ui/Dialog';
@@ -139,12 +140,18 @@ export const Dashboard: React.FC = () => {
       <header className="border-b border-border-subtle bg-bg-secondary">
         <div className="mx-auto flex h-11 max-w-5xl items-center justify-between px-5">
           <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2">
-              <DevSpaceLogo className="h-5 w-5" />
-              <span className="text-xs font-semibold tracking-tight text-text-primary">
-                DevSpace IDE
-              </span>
-            </div>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                setWorkspaceFilter('all');
+                setSearchQuery('');
+              }}
+              aria-label="Stackly Dashboard"
+              className="flex items-center rounded-[5px] py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+            >
+              <StacklyLogo variant="lockup" size="sm" />
+            </a>
 
             <nav aria-label="Workspaces" className="hidden sm:flex items-center gap-1">
               {WORKSPACES.map((ws) => (
@@ -224,12 +231,10 @@ export const Dashboard: React.FC = () => {
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 space-y-8">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-text-primary">
-              Your engineering workspace.
-            </h1>
-            <p className="mt-0.5 text-xs text-text-secondary">
-              Pick up where you left off.
+          <div className="space-y-1.5">
+            <StacklyLogo variant="full" size="md" />
+            <p className="text-xs text-text-secondary">
+              {STACKLY_BRAND.tagline}
             </p>
           </div>
 
@@ -467,7 +472,7 @@ export const Dashboard: React.FC = () => {
       </main>
 
       <footer className="border-t border-border-subtle py-3 text-center text-[11px] text-text-muted">
-        DevSpace IDE · Java 21 · IndexedDB Local Storage
+        {STACKLY_BRAND.name} · {STACKLY_BRAND.tagline} · Java 21
       </footer>
 
       {newProjectWorkspace && (

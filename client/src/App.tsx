@@ -7,6 +7,7 @@ import { Dashboard } from '@/components/dashboard/Dashboard';
 import { IDELayout } from '@/components/ide/IDELayout';
 import { SettingsModal } from '@/components/ide/SettingsModal';
 import { ToastContainer } from '@/components/ui/ToastContainer';
+import { StacklyLogo } from '@/components/brand/StacklyLogo';
 
 export const App: React.FC = () => {
   const { activeProjectId, hydrated, hydrate } = useWorkspaceStore();
@@ -20,8 +21,14 @@ export const App: React.FC = () => {
 
   if (!hydrated) {
     return (
-      <div className="flex h-screen items-center justify-center bg-bg-primary font-mono text-xs text-text-muted">
-        Initializing DevSpace...
+      <div
+        data-testid="stackly-loading-screen"
+        className="flex h-screen flex-col items-center justify-center gap-4 bg-bg-primary px-6"
+      >
+        <StacklyLogo variant="full" size="md" showTagline className="items-center text-center" />
+        <div className="h-0.5 w-36 overflow-hidden rounded-full bg-border-default">
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-accent-primary" />
+        </div>
       </div>
     );
   }

@@ -12,9 +12,18 @@ test.describe('DevSpace IDE — Live Browser QA & Persistence', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
-    // 1 & 2. Dashboard loads with all 3 workspace cards
+    // 1 & 2. Dashboard loads with Stackly branding, title, loaded logo, and all 3 workspace cards
     await page.goto('/');
-    await expect(page.getByText('DevSpace IDE', { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle(/Stackly/);
+    const logoImg = page.locator('img[src="/brand/stackly-logo.png"]');
+    await expect(logoImg).toBeVisible();
+    const logoLoaded = await logoImg.evaluate(
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+    );
+    expect(logoLoaded).toBe(true);
+    await expect(
+      page.getByText('Your Personal Engineering Workspace', { exact: true })
+    ).toBeVisible();
     await expect(page.getByTestId('workspace-card-dsa')).toBeVisible();
     await expect(page.getByTestId('workspace-card-ui-testing')).toBeVisible();
     await expect(page.getByTestId('workspace-card-api-testing')).toBeVisible();
@@ -218,9 +227,9 @@ public class Main {
     await page.getByTestId('file-node-src/MathUtil.java').click();
     await expect(page.locator('.monaco-editor')).toContainText('return x * 3;');
 
-    // Verify Settings modal opens and persists accent/editor preferences
+    // Verify Settings modal opens and displays Stackly Settings
     await page.getByLabel('Open workspace settings').click();
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Stackly Settings' })).toBeVisible();
     await page.keyboard.press('Escape');
 
     // Verify responsive laptop viewport (1280x720) has no horizontal overflow
