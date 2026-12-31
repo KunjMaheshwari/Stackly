@@ -215,4 +215,19 @@ return list;
     );
     expect(useWorkspaceStore.getState().projects.length).toBe(2);
   });
+
+  it('manages debugger breakpoints and watch expressions in useDebugStore', async () => {
+    const { useDebugStore } = await import('@/store/useDebugStore');
+    const dbg = useDebugStore.getState();
+    dbg.toggleBreakpoint('src/Main.java', 4);
+    expect(useDebugStore.getState().breakpoints).toEqual([{ file: 'src/Main.java', line: 4 }]);
+
+    dbg.toggleBreakpoint('src/Main.java', 4);
+    expect(useDebugStore.getState().breakpoints).toEqual([]);
+
+    dbg.addWatch('sum * 2');
+    expect(useDebugStore.getState().watches).toEqual([{ expression: 'sum * 2' }]);
+    dbg.removeWatch('sum * 2');
+    expect(useDebugStore.getState().watches).toEqual([]);
+  });
 });

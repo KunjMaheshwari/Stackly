@@ -5,7 +5,7 @@ import { generateId } from '@/lib/utils';
 
 export type LeftSidebarTab = 'explorer' | 'search' | 'snippets' | 'utilities';
 export type BottomPanelTab = 'terminal' | 'output' | 'problems' | 'tests' | 'history';
-export type RightPanelTab = 'notes' | 'timer' | 'templates' | 'info';
+export type RightPanelTab = 'notes' | 'timer' | 'templates' | 'debug' | 'info';
 export type DevToolType = 'json' | 'regex' | 'api' | 'markdown' | null;
 
 export interface ToastItem {

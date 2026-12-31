@@ -15,10 +15,12 @@ import {
   FlaskConical,
   Command,
   RotateCcw,
+  Bug,
 } from 'lucide-react';
 import { ExecutionAction } from '@devspace/shared';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useExecutionStore } from '@/store/useExecutionStore';
+import { useDebugStore } from '@/store/useDebugStore';
 import { useUIStore } from '@/store/useUIStore';
 import { DevSpaceLogo } from '@/components/ui/DevSpaceLogo';
 import { Button } from '@/components/ui/Button';
@@ -30,6 +32,7 @@ export const TopBar: React.FC = () => {
   const { getActiveProject, saveStatus, closeProjectToDashboard, saveNow, resetDsaMainFile } =
     useWorkspaceStore();
   const { isRunning, runAction, stopExecution, metrics } = useExecutionStore();
+  const { status: debugStatus, startDebugging } = useDebugStore();
   const {
     settings,
     toggleTheme,
@@ -40,6 +43,7 @@ export const TopBar: React.FC = () => {
     rightPanelOpen,
     toggleRightPanel,
     setBottomPanelTab,
+    setRightPanelTab,
     setCommandPaletteOpen,
     setSettingsModalOpen,
     addToast,
@@ -164,7 +168,7 @@ export const TopBar: React.FC = () => {
       </div>
 
       {/* Center: Primary Execution Control & Subtle Status */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         {!isRunning ? (
           <Button
             variant="primary"
@@ -196,6 +200,24 @@ export const TopBar: React.FC = () => {
           >
             <Square className="h-2.5 w-2.5 fill-current" />
             <span>Stop</span>
+          </Button>
+        )}
+
+        {project.buildTool === 'javac' && (
+          <Button
+            variant="secondary"
+            size="xs"
+            disabled={isRunning || debugStatus !== 'idle'}
+            data-testid="btn-debug"
+            title="Debug with JDWP"
+            onClick={async () => {
+              await saveNow();
+              setRightPanelTab('debug');
+              startDebugging(project);
+            }}
+          >
+            <Bug className="h-3 w-3 text-accent-primary" />
+            <span className="hidden sm:inline">Debug</span>
           </Button>
         )}
 

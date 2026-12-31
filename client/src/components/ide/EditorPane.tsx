@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useExecutionStore } from '@/store/useExecutionStore';
+import { useDebugStore } from '@/store/useDebugStore';
 import { useUIStore } from '@/store/useUIStore';
 import {
   organizeJavaImports,
@@ -90,10 +91,12 @@ export const EditorPane: React.FC = () => {
   const { getActiveProject, setActiveFile, closeTab, updateFileContent, saveStatus } =
     useWorkspaceStore();
   const { diagnostics } = useExecutionStore();
+  const { breakpoints, pausedLocation, toggleBreakpoint } = useDebugStore();
   const { settings, updateSettings, splitEditorOpen, toggleSplitEditor } = useUIStore();
 
   const editorRef = useRef<monacoEditor.editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);
+  const decorationsRef = useRef<string[]>([]);
   const vimModeRef = useRef<{ dispose: () => void } | null>(null);
   const vimStatusRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
@@ -243,11 +246,59 @@ export const EditorPane: React.FC = () => {
     };
   }, []);
 
+  // Render debugger breakpoint gutter dots and current paused execution line
+  useEffect(() => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco || !activeFile) return;
+
+    const decos: monacoEditor.editor.IModelDeltaDecoration[] = [];
+
+    for (const bp of breakpoints) {
+      if (bp.file === activeFile.path) {
+        decos.push({
+          range: new monaco.Range(bp.line, 1, bp.line, 1),
+          options: {
+            isWholeLine: false,
+            glyphMarginClassName: 'devspace-breakpoint-glyph',
+            glyphMarginHoverMessage: { value: `Breakpoint at line ${bp.line}` },
+          },
+        });
+      }
+    }
+
+    if (pausedLocation && pausedLocation.file === activeFile.path) {
+      decos.push({
+        range: new monaco.Range(pausedLocation.line, 1, pausedLocation.line, 1),
+        options: {
+          isWholeLine: true,
+          className: 'devspace-debug-current-line',
+          glyphMarginClassName: 'devspace-debug-current-glyph',
+        },
+      });
+    }
+
+    decorationsRef.current = editor.deltaDecorations(decorationsRef.current, decos);
+  }, [breakpoints, pausedLocation, activeFile?.path]);
+
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
     configureMonaco(monaco);
     monaco.editor.setTheme(settings.theme === 'dark' ? 'devspace-dark' : 'devspace-light');
+
+    // Toggle breakpoints by clicking the Monaco glyph margin
+    editor.onMouseDown((e) => {
+      if (
+        e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN &&
+        e.target.position
+      ) {
+        const currentPath = useWorkspaceStore.getState().getActiveProject()?.activeFilePath;
+        if (currentPath && currentPath.endsWith('.java')) {
+          toggleBreakpoint(currentPath, e.target.position.lineNumber);
+        }
+      }
+    });
 
     if (settings.vimMode && vimStatusRef.current) {
       vimModeRef.current = initVimMode(editor, vimStatusRef.current);
@@ -277,6 +328,7 @@ export const EditorPane: React.FC = () => {
     minimap: { enabled: settings.minimap },
     wordWrap: settings.wordWrap,
     lineNumbers: settings.lineNumbers,
+    glyphMargin: true,
     automaticLayout: true,
     smoothScrolling: true,
     cursorBlinking: 'smooth',

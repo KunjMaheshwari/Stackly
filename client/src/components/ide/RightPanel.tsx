@@ -6,6 +6,7 @@ import {
   Info,
   Hammer,
   Package,
+  Bug,
 } from 'lucide-react';
 import { ExecutionAction } from '@devspace/shared';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
@@ -14,6 +15,7 @@ import { useUIStore, RightPanelTab } from '@/store/useUIStore';
 import { NotesPanel } from '@/components/dsa/NotesPanel';
 import { InterviewTimer } from '@/components/dsa/InterviewTimer';
 import { DSATemplatesPanel } from '@/components/dsa/DSATemplatesPanel';
+import { DebugPanel } from '@/components/debug/DebugPanel';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
@@ -59,6 +61,7 @@ export const RightPanel: React.FC = () => {
   if (!project) return null;
 
   const tabs: Array<{ id: RightPanelTab; label: string; icon: React.ReactNode }> = [
+    { id: 'debug', label: 'Debug', icon: <Bug className="h-3.5 w-3.5" /> },
     { id: 'notes', label: 'Notes', icon: <FileText className="h-3.5 w-3.5" /> },
     { id: 'timer', label: 'Timer', icon: <Timer className="h-3.5 w-3.5" /> },
     ...(project.workspace === 'dsa'
@@ -94,6 +97,7 @@ export const RightPanel: React.FC = () => {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto">
+        {rightPanelTab === 'debug' && <DebugPanel />}
         {rightPanelTab === 'notes' && <NotesPanel />}
         {rightPanelTab === 'timer' && <InterviewTimer />}
         {rightPanelTab === 'templates' && <DSATemplatesPanel />}

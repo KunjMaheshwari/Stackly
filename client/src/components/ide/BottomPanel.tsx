@@ -318,6 +318,11 @@ export const BottomPanel: React.FC = () => {
                             <span className="truncate font-mono text-text-primary">
                               {t.className}.{t.methodName}
                             </span>
+                            {t.suiteName && (
+                              <Badge variant="default" className="hidden md:inline-flex shrink-0">
+                                {t.suiteName}
+                              </Badge>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">

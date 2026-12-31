@@ -121,6 +121,30 @@ kbd {
   color: var(--text-secondary);
 }
 
+/* Monaco Debugger Gutter & Current Execution Line */
+.devspace-breakpoint-glyph {
+  background: #f87171;
+  border-radius: 9999px;
+  width: 8px !important;
+  height: 8px !important;
+  margin-left: 5px;
+  margin-top: 6px;
+}
+
+.devspace-debug-current-line {
+  background: rgba(167, 139, 250, 0.16) !important;
+}
+
+.devspace-debug-current-glyph {
+  border-left: 6px solid #a78bfa;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  width: 0 !important;
+  height: 0 !important;
+  margin-left: 6px;
+  margin-top: 6px;
+}
+
 /* Markdown preview typography */
 .markdown-body h1 {
   font-size: 1.35rem;
