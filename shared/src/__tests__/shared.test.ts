@@ -116,4 +116,10 @@ describe('Security Validator', () => {
       expect(res.valid).toBe(false);
     }
   });
+
+  it('rejects binary ELF/ZIP payloads and null-byte content on server-side validation', () => {
+    expect(validateProjectFiles([{ path: 'src/Main.java', content: '\x7fELFbinary' }]).valid).toBe(false);
+    expect(validateProjectFiles([{ path: 'src/Main.java', content: 'PK\x03\x04zipdata' }]).valid).toBe(false);
+    expect(validateProjectFiles([{ path: 'src/Main.java', content: 'public class A {\0}' }]).valid).toBe(false);
+  });
 });

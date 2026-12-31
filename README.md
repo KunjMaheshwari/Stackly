@@ -1,112 +1,90 @@
-# DevSpace IDE
+# Stackly
 
-> **One workspace. Every engineering problem.**
+> **Your Personal Engineering Workspace**
 
-A production-quality, browser-based **Java 21 IDE** built for software engineers, SDE interview candidates, and QA/automation engineers. DevSpace IDE provides three dedicated engineering workspaces—**DSA**, **UI Testing**, and **API Testing**—backed by Monaco Editor, xterm.js, IndexedDB persistence, Maven/Gradle build integration, and a real remote Java 21 execution engine.
+**Stackly** is a minimalist, browser-based **Java 21 IDE** built for software engineers, SDE interview candidates, and QA automation engineers. It provides three dedicated workspaces—**DSA**, **UI Testing**, and **API Testing**—with Monaco Editor, interactive `xterm.js` terminal, real JDWP/jdb debugging, Eclipse JDT.LS language-server support, Maven & Gradle execution, Docker container sandboxing, and local IndexedDB persistence.
 
 ---
 
-## Workspaces
+## Core Workspaces
 
-1. **DSA** — Solve full-length technical interview problems with Monaco Editor (Java syntax highlighting, IntelliSense snippets, Vim mode, formatting, minimap), interactive `stdin`/`stdout`/`stderr` terminal, interview timer, structured complexity notes, and 13 editable starter templates.
-2. **UI Testing** — Generate complete, immediately editable **Selenium + Java** or **Playwright + Java** Page Object Model automation frameworks with TestNG, WebDriverManager, `pom.xml`, and `testng.xml`.
-3. **API Testing** — Generate complete **REST Assured + Java** frameworks (Maven or Gradle) with TestNG, Jackson, JSON Schema Validator, reusable `RequestSpecification`/`ResponseSpecification`, and full CRUD test examples.
+| Workspace | Designed For | Highlights |
+| --- | --- | --- |
+| **DSA** | Technical interviews & algorithmic problem solving | Monaco Editor + Vim mode, interactive `stdin`/`stdout`/`stderr`, real JDWP debugger (breakpoints, step, variables, watch, call stack), Interview Timer, complexity notes, 13 editable DSA templates |
+| **UI Testing** | Java browser automation frameworks | One-click **Selenium 4 + Java + TestNG** and **Playwright + Java + TestNG** Page Object Model projects with `pom.xml`, `testng.xml`, and XML test reports |
+| **API Testing** | Java REST API automation | One-click **REST Assured + Maven** and **REST Assured + Gradle** projects with TestNG, Jackson, JSON Schema Validator, CRUD examples, and single-test execution |
 
-## Built-in Developer Tools
+## Built-In Developer Tools
 
-- **JSON Formatter** (format, minify, validate, syntax errors)
+- **JSON Formatter** (format, minify, validate)
 - **Regex Tester** (matches, capture groups, Java `Pattern.compile(...)` escaping)
-- **API Tester** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, headers, query params, body, response status/headers/duration via secure backend proxy)
-- **Markdown Preview** (live GitHub Flavored Markdown rendering)
-- **Code Snippets Manager** (CRUD snippets organized by category, direct insertion into Monaco Editor)
+- **API Tester** (`GET`/`POST`/`PUT`/`PATCH`/`DELETE` via SSRF-hardened backend proxy)
+- **Markdown Preview** (live GitHub Flavored Markdown)
+- **Code Snippets Manager** (CRUD snippets with direct editor insertion)
 
 ---
 
-## Quick Start (Local Development)
+## Getting Started (First-Time Users)
+
+1. **Create a DSA Project:** On the Stackly dashboard, click **New** on the **DSA** card (or press `⌘N` / `Ctrl+N`), name your project, and click **Create Project**.
+2. **Write & Run Java 21 Code:** Edit `src/Main.java` in Monaco Editor and press `⌘↵` / `Ctrl+Enter` (or click **Run**). Type interactive input directly in the Terminal or `stdin` bar.
+3. **Debug with Real Breakpoints:** Click any line number in the editor gutter to place a red breakpoint dot, then click **Debug** to inspect live local variables, evaluate watch expressions, and step through call frames.
+4. **Generate an Automation Framework:** Click **New** on **UI Testing** (Selenium or Playwright) or **API Testing** (REST Assured Maven or Gradle), edit the generated classes, and click **Run Tests** to view parsed TestNG/JUnit results.
+5. **Back Up or Share:** Click the **Export ZIP** icon in the toolbar to download a `.zip` archive, or **Import** on the dashboard to restore any project.
+
+---
+
+## Local Development
 
 ### Prerequisites
+- **Node.js 20+** and **npm 10+**
+- **OpenJDK 21** (`javac`, `java`, `jdb` on `PATH`)
+- **Apache Maven 3.9+** (optional locally when using Docker runner)
+- **Docker Engine 24+** (recommended locally; **required in production**)
 
-- **Node.js** 20+ and **npm** 10+
-- **OpenJDK 21** (`javac` and `java` on `PATH`)
-- **Apache Maven 3.9+** (for Maven builds)
-- **Gradle 8+** (optional locally; included in the Docker runner image)
-- **Docker** (recommended for isolated container execution; required in production)
-
-### Installation
-
+### Setup & Run
 ```bash
 npm install
 cp .env.example .env
 npm run build --workspace=shared
-```
-
-### Build the Docker Runner Sandbox (Recommended)
-
-```bash
-npm run docker:build-runner
-```
-
-### Run DevSpace IDE
-
-```bash
 npm run dev
 ```
 
 - Frontend: `http://localhost:5173`
-- Backend API & WebSocket: `http://localhost:4000`
+- Backend API & WebSockets: `http://localhost:4000`
+
+### Build Docker Sandbox Images
+```bash
+# Core Java 21 + Maven 3.9 + Gradle 8.12 runner (DSA, Maven, Gradle, API Testing)
+npm run docker:build-runner
+
+# Dedicated browser-automation runner (Playwright + Chromium + Maven)
+npm run docker:build-browser-runner
+```
 
 ### Run Automated Tests
-
 ```bash
-npm test          # Runs shared, server (real Java 21 & WS execution), and client Vitest suites
-npm run build     # Full production build across all workspaces
-npm run test:e2e  # Playwright E2E suite (requires Playwright browsers installed)
+npm run build      # Full TypeScript + Vite production build
+npm test           # Shared, Server (Docker/JDK 21 + JDWP + Security), and Client Vitest suites
+npm run test:e2e   # Live Chromium Playwright E2E suite
 ```
 
 ---
 
-## Environment Variables
+## Documentation Index
 
-See `.env.example` for all supported options:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `4000` | Backend HTTP & WebSocket server port |
-| `NODE_ENV` | `development` | `development` or `production` |
-| `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed CORS origin in production |
-| `EXECUTION_MODE` | `auto` | `docker` (strict), `auto` (Docker if available, else local JDK 21), `local` (dev only) |
-| `DOCKER_RUNNER_IMAGE` | `devspace-java-runner:21` | Sandbox container image |
-| `EXECUTION_TIMEOUT_MS` | `30000` | Timeout for `javac`/`java` runs |
-| `BUILD_TIMEOUT_MS` | `120000` | Timeout for Maven/Gradle builds |
-| `MAX_MEMORY_MB` | `512` | Container / JVM memory limit |
-| `MAX_CPUS` | `1` | Container CPU quota |
-| `MAX_PIDS` | `64` | Container process limit |
-| `MAX_CONCURRENT_JOBS` | `8` | Concurrent execution cap |
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture & monorepo layout
+- [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Production deployment, HTTPS/WSS, and Docker Compose
+- [SECURITY.md](./SECURITY.md) — Container isolation, SSRF, ZIP, WebSocket, and build-script security
+- [EXECUTION_ENGINE.md](./EXECUTION_ENGINE.md) — Java 21, Maven, Gradle, and WebSocket streaming
+- [PROJECT_TEMPLATES.md](./PROJECT_TEMPLATES.md) — Centralized project template registry
+- [STACKLY_V8_BETA_READINESS_REPORT.md](./STACKLY_V8_BETA_READINESS_REPORT.md) — Beta readiness & verification matrix
 
 ---
 
-## Deployment
+## Troubleshooting
 
-Build the runner image and start the full stack with Docker Compose:
-
-```bash
-docker build -t devspace-java-runner:21 ./docker/runner
-docker compose up -d --build
-```
-
-The Nginx container serves the React SPA on port `5173` and proxies `/api/*` and `/ws/*` to the backend execution server.
-
----
-
-## Documentation
-
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, data flow, and component structure
-- [PROJECT_TEMPLATES.md](./PROJECT_TEMPLATES.md) — Centralized project template engine & generated structures
-- [EXECUTION_ENGINE.md](./EXECUTION_ENGINE.md) — Java 21, Maven, Gradle, WebSocket streaming, and Docker sandbox
-- [SECURITY.md](./SECURITY.md) — Threat model, container hardening, and validation policies
-
-## Known Limitations
-
-- **Headless Browser Execution in UI Testing**: Selenium and Playwright projects compile and execute via Maven/TestNG, but running live browser tests requires Chrome/Chromium or Playwright browser binaries installed in the execution environment (e.g., an extended Playwright/Selenium runner image).
-- **Local Gradle**: If Docker is stopped and `gradle` is not installed on the host, Gradle build commands report an actionable setup message rather than failing silently.
-- **No Cloud Sync**: V1 intentionally stores projects locally in browser IndexedDB without authentication. Use **Export ZIP** / **Import ZIP** to back up or move projects across devices.
+- **Docker execution required in production:** Ensure Docker Engine is running and `devspace-java-runner:21` is built (`npm run docker:build-runner`). `NODE_ENV=production` intentionally disables host execution fallback.
+- **Playwright / Selenium tests in Docker:** Build `stackly-browser-runner:21` (`npm run docker:build-browser-runner`); Stackly automatically routes browser-automation projects to this profile.
+- **WebSocket `403` in production:** Ensure `CLIENT_ORIGIN` in `.env` matches your exact browser origin (`https://your-domain.com`) and your reverse proxy forwards the `Origin` header.
+- **Eclipse JDT.LS mode:** Set `JDTLS_BIN=/path/to/jdtls-1.43.0/bin/jdtls` (Java 21 compatible) to enable full Eclipse JDT.LS over `/ws/lsp`; otherwise Stackly automatically uses `javac -Xlint:all` + the client-side Java Language Service.

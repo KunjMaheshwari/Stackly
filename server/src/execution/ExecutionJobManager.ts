@@ -50,6 +50,7 @@ export interface RuntimeCapabilities {
   activeMode: 'docker' | 'local';
   dockerAvailable: boolean;
   dockerImageAvailable: boolean;
+  dockerBrowserImageAvailable: boolean;
   javaVersion: string | null;
   mavenVersion: string | null;
   gradleVersion: string | null;
@@ -88,6 +89,7 @@ export function detectRuntimeCapabilities(forceRefresh = false): RuntimeCapabili
 
   let dockerAvailable = false;
   let dockerImageAvailable = false;
+  let dockerBrowserImageAvailable = false;
 
   if (config.executionMode !== 'local') {
     const dockerVer = probeCommand('docker', ['info', '--format', '{{.ServerVersion}}']);
@@ -95,6 +97,14 @@ export function detectRuntimeCapabilities(forceRefresh = false): RuntimeCapabili
       dockerAvailable = true;
       const img = probeCommand('docker', ['image', 'inspect', config.dockerRunnerImage, '--format', '{{.Id}}']);
       dockerImageAvailable = Boolean(img);
+      const browserImg = probeCommand('docker', [
+        'image',
+        'inspect',
+        config.dockerBrowserRunnerImage,
+        '--format',
+        '{{.Id}}',
+      ]);
+      dockerBrowserImageAvailable = Boolean(browserImg);
     }
   }
 
@@ -115,6 +125,7 @@ export function detectRuntimeCapabilities(forceRefresh = false): RuntimeCapabili
     activeMode,
     dockerAvailable,
     dockerImageAvailable,
+    dockerBrowserImageAvailable,
     javaVersion,
     mavenVersion,
     gradleVersion,
@@ -253,9 +264,29 @@ export class ExecutionJobManager {
     let spawnArgs: string[];
 
     if (runtimeMode === 'docker') {
-      const allowNetwork = isBuildAction; // Maven/Gradle & API tests may need network; DSA runs with --network=none
-      const memoryMb = isBuildAction ? Math.max(config.maxMemoryMb, 1024) : config.maxMemoryMb;
-      const pidsLimit = isBuildAction ? Math.max(config.maxPids, 192) : config.maxPids;
+      const isBrowserProject =
+        isBuildAction &&
+        options.files.some(
+          (f) =>
+            (f.path === 'pom.xml' || f.path === 'build.gradle' || f.path === 'build.gradle.kts') &&
+            (f.content.includes('com.microsoft.playwright') || f.content.includes('selenium-java'))
+        );
+      const useBrowserImage = isBrowserProject && capabilities.dockerBrowserImageAvailable;
+      const selectedImage = useBrowserImage
+        ? config.dockerBrowserRunnerImage
+        : config.dockerRunnerImage;
+
+      const allowNetwork = isBuildAction; // Maven/Gradle & API/UI tests may need network; DSA runs with --network=none
+      const memoryMb = useBrowserImage
+        ? 2048
+        : isBuildAction
+          ? Math.max(config.maxMemoryMb, 1024)
+          : config.maxMemoryMb;
+      const pidsLimit = useBrowserImage
+        ? 256
+        : isBuildAction
+          ? Math.max(config.maxPids, 192)
+          : config.maxPids;
       const tmpfsOpt = isBuildAction
         ? '/tmp:rw,exec,nosuid,size=256m'
         : '/tmp:rw,noexec,nosuid,size=128m';
@@ -268,9 +299,10 @@ export class ExecutionJobManager {
         containerName!,
         '--user',
         '1001:1001',
-        `--cpus=${config.maxCpus}`,
+        `--cpus=${useBrowserImage ? 2 : config.maxCpus}`,
         `--memory=${memoryMb}m`,
         `--pids-limit=${pidsLimit}`,
+        ...(useBrowserImage ? ['--shm-size=512m'] : []),
         '--cap-drop=ALL',
         '--security-opt=no-new-privileges',
         ...(!isBuildAction ? ['--read-only'] : []),
@@ -281,7 +313,7 @@ export class ExecutionJobManager {
         `${workspaceDir}:/workspace`,
         '-w',
         '/workspace',
-        config.dockerRunnerImage,
+        selectedImage,
         'sh',
         '-c',
         shellCommand,

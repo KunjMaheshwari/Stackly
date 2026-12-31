@@ -130,7 +130,11 @@ export const DebugPanel: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
         {debugError && (
-          <div className="p-2.5 bg-status-error/10 text-[11px] font-mono text-status-error">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="p-2.5 bg-status-error/10 text-[11px] font-mono text-status-error"
+          >
             {debugError}
           </div>
         )}

@@ -18,7 +18,8 @@
     "test:server": "npm run test --workspace=server",
     "test:client": "npm run test --workspace=client",
     "test:e2e": "npx playwright test --config=e2e/playwright.config.ts",
-    "docker:build-runner": "docker build -t devspace-java-runner:21 ./docker/runner"
+    "docker:build-runner": "docker build -t devspace-java-runner:21 ./docker/runner",
+    "docker:build-browser-runner": "docker build -t stackly-browser-runner:21 ./docker/runner-browser"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

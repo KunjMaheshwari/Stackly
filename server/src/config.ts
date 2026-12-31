@@ -8,6 +8,7 @@ export interface ServerConfig {
   clientOrigin: string;
   executionMode: 'auto' | 'docker' | 'local';
   dockerRunnerImage: string;
+  dockerBrowserRunnerImage: string;
   executionTimeoutMs: number;
   buildTimeoutMs: number;
   maxMemoryMb: number;
@@ -33,6 +34,8 @@ export const config: ServerConfig = {
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   executionMode,
   dockerRunnerImage: process.env.DOCKER_RUNNER_IMAGE || 'devspace-java-runner:21',
+  dockerBrowserRunnerImage:
+    process.env.DOCKER_BROWSER_RUNNER_IMAGE || 'stackly-browser-runner:21',
   executionTimeoutMs: parseNumber(process.env.EXECUTION_TIMEOUT_MS, 30000),
   buildTimeoutMs: parseNumber(process.env.BUILD_TIMEOUT_MS, 120000),
   maxMemoryMb: parseNumber(process.env.MAX_MEMORY_MB, 512),

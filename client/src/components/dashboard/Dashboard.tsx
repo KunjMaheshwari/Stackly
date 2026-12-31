@@ -245,7 +245,11 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {importError && (
-          <div className="rounded-md border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="rounded-md border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error"
+          >
             {importError}
           </div>
         )}

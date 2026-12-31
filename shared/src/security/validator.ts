@@ -73,7 +73,21 @@ export function validateProjectFiles(
     }
     seen.add(file.path);
 
-    const byteLength = new TextEncoder().encode(file.content ?? '').length;
+    const content = file.content ?? '';
+    if (content.includes('\0')) {
+      errors.push(`Binary or null-byte content is not permitted in source file "${file.path}".`);
+      continue;
+    }
+    if (
+      content.startsWith('\x7fELF') ||
+      content.startsWith('MZ\x90') ||
+      content.startsWith('PK\x03\x04')
+    ) {
+      errors.push(`Binary executable or archive payload detected in "${file.path}".`);
+      continue;
+    }
+
+    const byteLength = new TextEncoder().encode(content).length;
     if (byteLength > maxFileSizeBytes) {
       errors.push(`File "${file.path}" exceeds maximum allowed size (${maxFileSizeBytes} bytes).`);
     }
