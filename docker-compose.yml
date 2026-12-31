@@ -1,0 +1,56 @@
+services:
+  runner-image:
+    build:
+      context: ./docker/runner
+      dockerfile: Dockerfile
+    image: devspace-java-runner:21
+    profiles:
+      - build-only
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    ports:
+      - "${SERVER_PORT:-4000}:4000"
+    environment:
+      - PORT=4000
+      - NODE_ENV=production
+      - CLIENT_ORIGIN=${CLIENT_ORIGIN:-http://localhost:5173}
+      - EXECUTION_MODE=docker
+      - DOCKER_RUNNER_IMAGE=${DOCKER_RUNNER_IMAGE:-devspace-java-runner:21}
+      - EXECUTION_TIMEOUT_MS=${EXECUTION_TIMEOUT_MS:-30000}
+      - BUILD_TIMEOUT_MS=${BUILD_TIMEOUT_MS:-120000}
+      - MAX_MEMORY_MB=${MAX_MEMORY_MB:-512}
+      - MAX_CPUS=${MAX_CPUS:-1}
+      - MAX_PIDS=${MAX_PIDS:-64}
+      - MAX_CONCURRENT_JOBS=${MAX_CONCURRENT_JOBS:-8}
+      - MAX_PROJECT_FILES=${MAX_PROJECT_FILES:-200}
+      - MAX_FILE_SIZE_BYTES=${MAX_FILE_SIZE_BYTES:-524288}
+    volumes:
+      # Only the dedicated execution backend holds Docker orchestration access;
+      # user runner containers NEVER mount the Docker socket.
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: docker/client.Dockerfile
+    ports:
+      - "${CLIENT_PORT:-5173}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

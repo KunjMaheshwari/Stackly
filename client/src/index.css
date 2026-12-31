@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #fafafc;
+  --bg-secondary: #f3f4f7;
+  --bg-editor: #ffffff;
+  --bg-panel: #f6f7fa;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eaecef;
+  --bg-active: #e2e5ec;
+  --border-subtle: #e6e9f0;
+  --border-default: #d8dde6;
+  --border-strong: #c2c8d4;
+  --text-primary: #111318;
+  --text-secondary: #555d6e;
+  --text-muted: #7d8597;
+  --accent-primary: #7c5cfc;
+  --accent-hover: #6a48f5;
+  --accent-subtle: rgba(124, 92, 252, 0.12);
+  --status-success: #16a34a;
+  --status-error: #dc2626;
+  --status-warning: #d97706;
+}
+
+.dark {
+  --bg-primary: #0b0d10;
+  --bg-secondary: #101318;
+  --bg-editor: #0d1117;
+  --bg-panel: #141820;
+  --bg-elevated: #141820;
+  --bg-hover: #1b202b;
+  --bg-active: #212734;
+  --border-subtle: #1c2028;
+  --border-default: #252a33;
+  --border-strong: #323846;
+  --text-primary: #e6eaf0;
+  --text-secondary: #8b929e;
+  --text-muted: #5c6370;
+  --accent-primary: #a78bfa;
+  --accent-hover: #b79eff;
+  --accent-subtle: rgba(167, 139, 250, 0.13);
+  --status-success: #4ade80;
+  --status-error: #f87171;
+  --status-warning: #fbbf24;
+}
+
+/* Accent color overrides */
+[data-accent='blue'] {
+  --accent-primary: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-subtle: rgba(96, 165, 250, 0.14);
+}
+[data-accent='emerald'] {
+  --accent-primary: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-subtle: rgba(52, 211, 153, 0.14);
+}
+[data-accent='amber'] {
+  --accent-primary: #fbbf24;
+  --accent-hover: #fcd34d;
+  --accent-subtle: rgba(251, 191, 36, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Refined developer scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Subtle panel resize handles */
+[data-panel-resize-handle-id] {
+  transition: background-color 110ms ease;
+}
+
+[data-panel-resize-handle-id]:hover,
+[data-panel-resize-handle-id][data-resize-handle-active] {
+  background-color: var(--accent-primary) !important;
+}
+
+/* Crisp kbd styling */
+kbd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+}
+
+/* Markdown preview typography */
+.markdown-body h1 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0.75rem 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.markdown-body h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.4rem;
+}
+.markdown-body h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.6rem 0 0.3rem;
+}
+.markdown-body p {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+.markdown-body ul {
+  list-style-type: disc;
+}
+.markdown-body ol {
+  list-style-type: decimal;
+}
+.markdown-body code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background: var(--bg-panel);
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+}
+.markdown-body pre {
+  background: var(--bg-editor);
+  border: 1px solid var(--border-default);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+}
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border-default);
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+.markdown-body th {
+  background: var(--bg-panel);
+  font-weight: 600;
+}
