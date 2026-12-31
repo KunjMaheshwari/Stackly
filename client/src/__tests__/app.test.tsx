@@ -266,4 +266,27 @@ return list;
     expect(formatted).toContain('    int v0 = 0;');
     expect(fmtMs).toBeLessThan(500);
   });
+
+  it('rejects ZIP path traversal, binary executables, and oversized files on import', async () => {
+    const JSZip = (await import('jszip')).default;
+    const { importProjectFromZip } = await import('@/lib/zip');
+
+    // 1. Path traversal
+    const traversalZip = new JSZip();
+    traversalZip.file('../escape.java', 'public class Escape {}');
+    const travFile = new File([await traversalZip.generateAsync({ type: 'blob' })], 'evil.zip');
+    await expect(importProjectFromZip(travFile)).rejects.toThrow(/Unsafe file path/);
+
+    // 2. Forbidden executable extension (.sh)
+    const execZip = new JSZip();
+    execZip.file('run.sh', '#!/bin/sh\necho pwn');
+    const execFile = new File([await execZip.generateAsync({ type: 'blob' })], 'exec.zip');
+    await expect(importProjectFromZip(execFile)).rejects.toThrow(/Unsupported binary or executable/);
+
+    // 3. Oversized single file (>512 KB)
+    const bigZip = new JSZip();
+    bigZip.file('src/Huge.java', 'A'.repeat(600 * 1024));
+    const bigFile = new File([await bigZip.generateAsync({ type: 'blob' })], 'huge.zip');
+    await expect(importProjectFromZip(bigFile)).rejects.toThrow(/exceeds maximum allowed uncompressed size/);
+  });
 });

@@ -492,4 +492,45 @@ public class Main {
       expect(res.body.stdout).toContain(`CONC_${i}=${i * 7}`);
     });
   });
+
+  it('rejects malformed execution payloads and command injection in mainClass', async () => {
+    const malformed = await request(app).post('/api/execute').send({ action: 'invalid', files: [] });
+    expect(malformed.status).toBe(400);
+
+    const injection = await request(app)
+      .post('/api/execute')
+      .send({
+        action: 'run',
+        buildTool: 'javac',
+        mainClass: 'Main; whoami',
+        files: [{ path: 'src/Main.java', content: 'public class Main { public static void main(String[] a) {} }' }],
+      });
+    expect(injection.status).toBe(400);
+    expect(injection.body.error).toContain('Invalid main class');
+  });
+
+  it('terminates processes that exceed the 1 MB output cap', async () => {
+    const res = await request(app)
+      .post('/api/execute')
+      .send({
+        action: 'run',
+        buildTool: 'javac',
+        timeoutMs: 8000,
+        files: [
+          {
+            path: 'src/Main.java',
+            content: `public class Main {
+    public static void main(String[] args) {
+        String line = "A".repeat(1024);
+        while (true) System.out.println(line);
+    }
+}`,
+          },
+        ],
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.metrics.killed).toBe(true);
+    expect(res.body.stderr).toContain('Output limit exceeded');
+  });
 });

@@ -135,7 +135,7 @@ export const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col">
+    <div className="animate-stackly-view min-h-screen bg-bg-primary text-text-primary flex flex-col">
       {/* Minimal Top Bar */}
       <header className="border-b border-border-subtle bg-bg-secondary">
         <div className="mx-auto flex h-11 max-w-5xl items-center justify-between px-5">
@@ -261,7 +261,7 @@ export const Dashboard: React.FC = () => {
                 <div
                   key={ws.id}
                   data-testid={`workspace-card-${ws.id}`}
-                  className="group flex flex-col justify-between rounded-md border border-border-default bg-bg-secondary p-4 transition-colors duration-100 hover:border-border-strong hover:bg-bg-panel"
+                  className="group flex flex-col justify-between rounded-md border border-border-default bg-bg-secondary p-4 transition-[border-color,background-color,transform] duration-150 ease-out hover:-translate-y-[1px] hover:border-accent-primary/45 hover:bg-bg-panel"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

@@ -104,4 +104,16 @@ describe('Security Validator', () => {
     ]);
     expect(commentedPom.valid).toBe(false);
   });
+
+  it('blocks Gradle init scripts, wrapper files, and Maven .mvn extensions', () => {
+    for (const badPath of [
+      'init.gradle',
+      'gradlew',
+      'gradle/wrapper/gradle-wrapper.properties',
+      '.mvn/extensions.xml',
+    ]) {
+      const res = validateProjectFiles([{ path: badPath, content: 'test' }]);
+      expect(res.valid).toBe(false);
+    }
+  });
 });

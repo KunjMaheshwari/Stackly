@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 :root {
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 90ms;
+  --dur-hover: 140ms;
+  --dur-dropdown: 170ms;
+  --dur-modal: 200ms;
+  --dur-view: 210ms;
+
   --bg-primary: #fafafc;
   --bg-secondary: #f3f4f7;
   --bg-editor: #ffffff;
@@ -78,12 +86,110 @@ body,
   color: var(--text-primary);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
-/* Refined developer scrollbars */
+/* Lightweight GPU-accelerated motion primitives (transform & opacity only) */
+@keyframes stackly-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stackly-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stackly-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stackly-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stackly-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-stackly-overlay {
+  animation: stackly-fade-in var(--dur-modal) var(--ease-out) both;
+}
+
+.animate-stackly-modal {
+  animation: stackly-modal-in var(--dur-modal) var(--ease-out) both;
+}
+
+.animate-stackly-dropdown {
+  animation: stackly-dropdown-in var(--dur-dropdown) var(--ease-out) both;
+  transform-origin: top right;
+}
+
+.animate-stackly-toast {
+  animation: stackly-toast-in var(--dur-modal) var(--ease-out) both;
+}
+
+.animate-stackly-view {
+  animation: stackly-view-in var(--dur-view) var(--ease-out) both;
+}
+
+/* Accessibility: respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #root {
+    scroll-behavior: auto !important;
+  }
+  .animate-stackly-overlay,
+  .animate-stackly-modal,
+  .animate-stackly-dropdown,
+  .animate-stackly-toast,
+  .animate-stackly-view {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Refined developer scrollbars (native scrolling preserved, zero layout shift) */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -92,11 +198,15 @@ body,
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-default);
-  border-radius: 3px;
+  border-radius: 4px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-strong);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
 }
 
 /* Subtle panel resize handles */

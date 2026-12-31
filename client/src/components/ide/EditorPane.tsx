@@ -433,7 +433,7 @@ export const EditorPane: React.FC = () => {
               </button>
 
               {moreOpen && (
-                <div className="absolute right-0 top-7 z-40 w-40 rounded-md border border-border-default bg-bg-elevated p-1 shadow-xl">
+                <div className="animate-stackly-dropdown absolute right-0 top-7 z-40 w-40 rounded-md border border-border-default bg-bg-elevated p-1 shadow-xl">
                   <button
                     onClick={() => updateSettings({ vimMode: !settings.vimMode })}
                     data-testid="toggle-vim"

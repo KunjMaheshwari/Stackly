@@ -83,6 +83,22 @@ export function validateProjectFiles(
       errors.push(`Security policy violation: Gradle buildSrc directory is not permitted (${file.path}).`);
     }
 
+    // Block Gradle init scripts, wrapper configs/binaries, and Maven .mvn extensions
+    const lowerPath = file.path.toLowerCase();
+    const baseName = lowerPath.split('/').pop() || '';
+    if (
+      baseName === 'init.gradle' ||
+      baseName === 'init.gradle.kts' ||
+      baseName === 'gradlew' ||
+      baseName === 'gradlew.bat' ||
+      baseName === 'gradle-wrapper.jar' ||
+      baseName === 'gradle-wrapper.properties' ||
+      lowerPath.startsWith('.mvn/') ||
+      lowerPath.includes('/.mvn/')
+    ) {
+      errors.push(`Security policy violation: Build wrapper or extension file is not permitted (${file.path}).`);
+    }
+
     // Check pom.xml for forbidden plugins (strip XML comments first to prevent obfuscation)
     if (file.path === 'pom.xml' || file.path.endsWith('/pom.xml')) {
       const stripped = (file.content ?? '').replace(/<!--[\s\S]*?-->/g, '').toLowerCase();

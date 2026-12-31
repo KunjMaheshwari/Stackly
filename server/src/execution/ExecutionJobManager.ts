@@ -273,6 +273,7 @@ export class ExecutionJobManager {
         `--pids-limit=${pidsLimit}`,
         '--cap-drop=ALL',
         '--security-opt=no-new-privileges',
+        ...(!isBuildAction ? ['--read-only'] : []),
         '--tmpfs',
         tmpfsOpt,
         `--network=${allowNetwork ? 'bridge' : 'none'}`,
@@ -316,17 +317,35 @@ export class ExecutionJobManager {
       this.terminateJobProcess(job);
     }, timeoutMs);
 
-    child.stdout?.on('data', (chunk: Buffer) => {
-      const text = chunk.toString('utf-8');
-      combinedOutput += text;
-      options.onStdout?.(text);
-    });
+    const MAX_OUTPUT_BYTES = 1024 * 1024; // 1 MB output cap per execution
+    let outputBytes = 0;
+    let outputLimitHit = false;
 
-    child.stderr?.on('data', (chunk: Buffer) => {
+    const handleOutputChunk = (chunk: Buffer, stream: 'stdout' | 'stderr') => {
+      if (outputLimitHit) return;
+      outputBytes += chunk.length;
+      if (outputBytes > MAX_OUTPUT_BYTES) {
+        outputLimitHit = true;
+        job.killed = true;
+        options.onStderr?.(
+          `\r\n[Stackly] Output limit exceeded (${Math.round(MAX_OUTPUT_BYTES / 1024)} KB). Process terminated.\r\n`
+        );
+        this.terminateJobProcess(job);
+        return;
+      }
       const text = chunk.toString('utf-8');
-      combinedOutput += text;
-      options.onStderr?.(text);
-    });
+      if (combinedOutput.length < MAX_OUTPUT_BYTES) {
+        combinedOutput += text;
+      }
+      if (stream === 'stdout') {
+        options.onStdout?.(text);
+      } else {
+        options.onStderr?.(text);
+      }
+    };
+
+    child.stdout?.on('data', (chunk: Buffer) => handleOutputChunk(chunk, 'stdout'));
+    child.stderr?.on('data', (chunk: Buffer) => handleOutputChunk(chunk, 'stderr'));
 
     child.on('error', (err) => {
       if (job.timer) clearTimeout(job.timer);

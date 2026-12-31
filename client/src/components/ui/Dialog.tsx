@@ -32,7 +32,7 @@ export const Dialog: React.FC<DialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="animate-stackly-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -42,7 +42,7 @@ export const Dialog: React.FC<DialogProps> = ({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'w-full max-w-lg rounded-lg border border-border-default bg-bg-elevated shadow-2xl overflow-hidden',
+          'animate-stackly-modal w-full max-w-lg max-h-[90vh] flex flex-col rounded-lg border border-border-default bg-bg-elevated shadow-2xl overflow-hidden',
           className
         )}
       >
@@ -61,7 +61,7 @@ export const Dialog: React.FC<DialogProps> = ({
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="p-4">{children}</div>
+        <div className="p-4 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

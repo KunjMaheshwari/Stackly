@@ -398,12 +398,12 @@ export const CommandPalette: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-16 px-4"
+      className="animate-stackly-overlay fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-16 px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="w-full max-w-lg rounded-lg border border-border-default bg-bg-elevated shadow-2xl overflow-hidden">
+      <div className="animate-stackly-modal w-full max-w-lg rounded-lg border border-border-default bg-bg-elevated shadow-2xl overflow-hidden">
         <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2.5">
           {quickOpenOpen ? (
             <Search className="h-3.5 w-3.5 text-text-muted shrink-0" />

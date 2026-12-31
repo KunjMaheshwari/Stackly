@@ -326,7 +326,7 @@ export const TopBar: React.FC = () => {
           </Button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-8 z-40 w-44 rounded-md border border-border-default bg-bg-elevated p-1 shadow-xl">
+            <div className="animate-stackly-dropdown absolute right-0 top-8 z-40 w-44 rounded-md border border-border-default bg-bg-elevated p-1 shadow-xl">
               <button
                 onClick={handleCompile}
                 disabled={isRunning}

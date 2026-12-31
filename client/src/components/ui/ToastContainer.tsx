@@ -15,7 +15,7 @@ export const ToastContainer: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto flex items-center gap-2 rounded-md border border-border-default bg-bg-elevated px-3 py-2 text-xs text-text-primary shadow-lg"
+          className="animate-stackly-toast pointer-events-auto flex items-center gap-2 rounded-md border border-border-default bg-bg-elevated px-3 py-2 text-xs text-text-primary shadow-lg"
         >
           {toast.type === 'success' && (
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-status-success" />
