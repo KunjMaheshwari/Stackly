@@ -160,6 +160,7 @@ export function createLspWebSocketServer(): WebSocketServer {
     if (caps.jdtlsAvailable && caps.jdtlsPath) {
       jdtlsDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'devspace-jdtls-'));
       jdtlsProc = spawn(caps.jdtlsPath, ['-data', jdtlsDataDir], {
+        detached: true,
         stdio: ['pipe', 'pipe', 'pipe'],
       });
 
@@ -213,7 +214,13 @@ export function createLspWebSocketServer(): WebSocketServer {
 
     ws.on('close', () => {
       if (jdtlsProc) {
-        jdtlsProc.kill('SIGTERM');
+        if (jdtlsProc.pid) {
+          try {
+            process.kill(-jdtlsProc.pid, 'SIGKILL');
+          } catch {
+            jdtlsProc.kill('SIGKILL');
+          }
+        }
         jdtlsProc = null;
       }
       if (jdtlsDataDir) {

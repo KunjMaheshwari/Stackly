@@ -103,6 +103,7 @@ export class JavaDebugSession {
   private jdbProcess: ChildProcess | null = null;
   private files: Array<{ path: string; content: string }> = [];
   private closed = false;
+  private terminatedEmitted = false;
   private sessionTimer: NodeJS.Timeout | null = null;
   private pendingQuery: {
     buffer: string;
@@ -423,11 +424,18 @@ export class JavaDebugSession {
     // Breakpoint hit: "thread=main", Main.main(), line=6 bci=4
     // Step completed: "thread=main", Main.main(), line=7 bci=10
     const stopRegex =
-      /(Breakpoint hit|Step completed):\s+"thread=[^"]+",\s+([\w.$]+)\.([\w$<>]+)\(\),\s+line=(\d+)/;
-    const match = stopRegex.exec(this.stopEventBuffer);
+      /(Breakpoint hit|Step completed|Exception occurred:[^\n"]+?):\s*"thread=[^"]+",\s+([\w.$]+)\.([\w$<>]+)\(\),\s+line=(\d+)/;
+    const altExceptionRegex =
+      /Exception occurred:\s+([\w.$]+)[^\n]*"thread=[^"]+",\s+([\w.$]+)\.([\w$<>]+)\(\),\s+line=(\d+)/;
+    const match = stopRegex.exec(this.stopEventBuffer) || altExceptionRegex.exec(this.stopEventBuffer);
     // Wait until jdb finishes printing the source line and prompt (e.g. `main[1] `)
     if (match && /[\w-]+\[\d+\]\s*$/.test(this.stopEventBuffer)) {
-      const reason = match[1] === 'Breakpoint hit' ? 'breakpoint' : 'step';
+      const reason =
+        match[1] === 'Breakpoint hit'
+          ? 'breakpoint'
+          : match[1] === 'Step completed'
+            ? 'step'
+            : 'pause';
       const className = match[2];
       const methodName = match[3];
       const line = Number(match[4]);
@@ -466,7 +474,13 @@ export class JavaDebugSession {
   }
 
   private emit(msg: DebugServerMessage): void {
-    if (!this.closed || msg.type === 'terminated' || msg.type === 'error') {
+    if (msg.type === 'terminated') {
+      if (this.terminatedEmitted) return;
+      this.terminatedEmitted = true;
+      this.callbacks.onMessage(msg);
+      return;
+    }
+    if (!this.closed || msg.type === 'error') {
       this.callbacks.onMessage(msg);
     }
   }

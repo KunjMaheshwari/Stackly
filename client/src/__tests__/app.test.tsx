@@ -230,4 +230,39 @@ return list;
     dbg.removeWatch('sum * 2');
     expect(useDebugStore.getState().watches).toEqual([]);
   });
+
+  it('indexes 1,000 Java files with symbol caching and formats a 5,000-line Java file quickly', async () => {
+    const { indexProjectJavaSymbols, formatJavaSource } = await import(
+      '@/lib/javaLanguageService'
+    );
+
+    const files = Array.from({ length: 1000 }, (_, i) => ({
+      path: `src/pkg${i % 10}/Class${i}.java`,
+      language: 'java',
+      updatedAt: 1000 + i,
+      content: `package pkg${i % 10};\npublic class Class${i} {\n  public int m${i}(int x) { return x + ${i}; }\n}\n`,
+    }));
+
+    const t0 = performance.now();
+    const first = indexProjectJavaSymbols(files);
+    const coldMs = performance.now() - t0;
+
+    const t1 = performance.now();
+    const second = indexProjectJavaSymbols(files);
+    const warmMs = performance.now() - t1;
+
+    expect(first.length).toBe(2000);
+    expect(second).toBe(first); // exact cached reference
+    expect(coldMs).toBeLessThan(500);
+    expect(warmMs).toBeLessThan(50);
+
+    const bigLines = ['public class Big {'];
+    for (let i = 0; i < 4998; i++) bigLines.push(`int v${i} = ${i};`);
+    bigLines.push('}');
+    const tf0 = performance.now();
+    const formatted = formatJavaSource(bigLines.join('\n'), 4);
+    const fmtMs = performance.now() - tf0;
+    expect(formatted).toContain('    int v0 = 0;');
+    expect(fmtMs).toBeLessThan(500);
+  });
 });

@@ -287,10 +287,11 @@ export const EditorPane: React.FC = () => {
     configureMonaco(monaco);
     monaco.editor.setTheme(settings.theme === 'dark' ? 'devspace-dark' : 'devspace-light');
 
-    // Toggle breakpoints by clicking the Monaco glyph margin
+    // Toggle breakpoints by clicking the Monaco glyph margin or line numbers
     editor.onMouseDown((e) => {
       if (
-        e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN &&
+        (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN ||
+          e.target.type === monaco.editor.MouseTargetType.GUTTER_LINE_NUMBERS) &&
         e.target.position
       ) {
         const currentPath = useWorkspaceStore.getState().getActiveProject()?.activeFilePath;

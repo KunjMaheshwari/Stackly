@@ -78,7 +78,14 @@ function probeCommand(cmd: string, args: string[]): string | null {
   }
 }
 
-export function detectRuntimeCapabilities(): RuntimeCapabilities {
+let cachedCaps: { value: RuntimeCapabilities; expiresAt: number; key: string } | null = null;
+
+export function detectRuntimeCapabilities(forceRefresh = false): RuntimeCapabilities {
+  const cacheKey = `${config.nodeEnv}:${config.executionMode}:${config.dockerRunnerImage}:${process.env.PATH || ''}`;
+  if (!forceRefresh && cachedCaps && cachedCaps.key === cacheKey && Date.now() < cachedCaps.expiresAt) {
+    return cachedCaps.value;
+  }
+
   let dockerAvailable = false;
   let dockerImageAvailable = false;
 
@@ -104,7 +111,7 @@ export function detectRuntimeCapabilities(): RuntimeCapabilities {
   const mavenVersion = probeCommand('mvn', ['-v']);
   const gradleVersion = probeCommand('gradle', ['-v']);
 
-  return {
+  const value: RuntimeCapabilities = {
     activeMode,
     dockerAvailable,
     dockerImageAvailable,
@@ -112,6 +119,8 @@ export function detectRuntimeCapabilities(): RuntimeCapabilities {
     mavenVersion,
     gradleVersion,
   };
+  cachedCaps = { value, expiresAt: Date.now() + 10_000, key: cacheKey };
+  return value;
 }
 
 export function detectMainClass(files: Array<{ path: string; content: string }>): string {

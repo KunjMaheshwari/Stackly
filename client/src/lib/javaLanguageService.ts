@@ -73,7 +73,17 @@ export interface IndexedJavaSymbol {
   column: number;
 }
 
+let symbolIndexCache: { signature: string; symbols: IndexedJavaSymbol[] } | null = null;
+
 export function indexProjectJavaSymbols(files: ProjectFile[]): IndexedJavaSymbol[] {
+  const cacheSig = files
+    .filter((f) => f.path.endsWith('.java'))
+    .map((f) => `${f.path}:${f.updatedAt}:${f.content.length}`)
+    .join('|');
+  if (symbolIndexCache && symbolIndexCache.signature === cacheSig) {
+    return symbolIndexCache.symbols;
+  }
+
   const symbols: IndexedJavaSymbol[] = [];
 
   for (const file of files) {
@@ -124,6 +134,7 @@ export function indexProjectJavaSymbols(files: ProjectFile[]): IndexedJavaSymbol
     }
   }
 
+  symbolIndexCache = { signature: cacheSig, symbols };
   return symbols;
 }
 

@@ -385,4 +385,111 @@ public class Main {
       ws.on('error', reject);
     });
   });
+
+  it('handles multi-file breakpoints, array evaluation, and NullPointerException in JDWP debugger', async () => {
+    const { JavaDebugSession } = await import('../debug/JavaDebugSession.js');
+
+    // Multi-file breakpoint + array eval
+    await new Promise<void>((resolve, reject) => {
+      let sawHelperFrame = false;
+      let sawArrayEval = false;
+      let terminatedCount = 0;
+
+      const dbg = new JavaDebugSession({
+        onMessage: (msg) => {
+          if (msg.type === 'paused') {
+            if (msg.file === 'src/Helper.java') {
+              sawHelperFrame = msg.frames.some((f) => f.className === 'Helper') &&
+                msg.frames.some((f) => f.className === 'Main');
+              void dbg.evaluate('arr[1]');
+            } else {
+              dbg.continue();
+            }
+          } else if (msg.type === 'evaluated') {
+            sawArrayEval = msg.result.value === '20';
+            dbg.continue();
+          } else if (msg.type === 'terminated') {
+            terminatedCount++;
+            try {
+              expect(sawHelperFrame).toBe(true);
+              expect(sawArrayEval).toBe(true);
+              expect(terminatedCount).toBe(1);
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          } else if (msg.type === 'error') {
+            reject(new Error(msg.message));
+          }
+        },
+      });
+
+      void dbg.launch({
+        files: [
+          {
+            path: 'src/Helper.java',
+            content: `public class Helper {\n  public static int sum(int[] arr) {\n    int s = 0;\n    for (int v : arr) s += v;\n    return s;\n  }\n}`,
+          },
+          {
+            path: 'src/Main.java',
+            content: `public class Main {\n  public static void main(String[] args) {\n    int[] nums = {10, 20, 30};\n    System.out.println(Helper.sum(nums));\n  }\n}`,
+          },
+        ],
+        breakpoints: [{ file: 'src/Helper.java', line: 4 }],
+      });
+    });
+
+    // NullPointerException pauses and terminates cleanly with single terminated event
+    await new Promise<void>((resolve) => {
+      let pausedOnNpe = false;
+      let terminatedCount = 0;
+      const dbg = new JavaDebugSession({
+        onMessage: (msg) => {
+          if (msg.type === 'paused') {
+            pausedOnNpe = msg.line === 4;
+            dbg.stop();
+          } else if (msg.type === 'terminated') {
+            terminatedCount++;
+            expect(pausedOnNpe).toBe(true);
+            expect(terminatedCount).toBe(1);
+            resolve();
+          }
+        },
+      });
+      void dbg.launch({
+        files: [
+          {
+            path: 'src/Main.java',
+            content: `public class Main {\n  public static void main(String[] args) {\n    String s = null;\n    System.out.println(s.length());\n  }\n}`,
+          },
+        ],
+        breakpoints: [],
+      });
+    });
+  });
+
+  it('isolates 6 concurrent Java 21 executions cleanly', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) =>
+        request(app)
+          .post('/api/execute')
+          .send({
+            action: 'run',
+            buildTool: 'javac',
+            files: [
+              {
+                path: 'src/Main.java',
+                content: `public class Main { public static void main(String[] a) { System.out.println("CONC_${i}=" + (${i} * 7)); } }`,
+              },
+            ],
+          })
+      )
+    );
+
+    results.forEach((res, i) => {
+      expect(res.status).toBe(200);
+      expect(res.body.metrics.exitCode).toBe(0);
+      expect(res.body.stdout).toContain(`CONC_${i}=${i * 7}`);
+    });
+  });
 });

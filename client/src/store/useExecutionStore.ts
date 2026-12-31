@@ -54,6 +54,17 @@ interface ExecutionState {
 let activeWs: WebSocket | null = null;
 let terminalWriter: TerminalWriter | null = null;
 
+const MAX_OUTPUT_LOG_CHARS = 200_000;
+
+function appendBoundedLog(current: string, chunk: string): string {
+  const combined = current + chunk;
+  if (combined.length <= MAX_OUTPUT_LOG_CHARS) return combined;
+  return (
+    '... [Earlier output truncated to preserve browser memory] ...\n' +
+    combined.slice(combined.length - MAX_OUTPUT_LOG_CHARS)
+  );
+}
+
 function writeToTerminal(text: string) {
   if (terminalWriter) {
     terminalWriter(text);
@@ -147,12 +158,12 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
 
         case 'stdout':
           writeToTerminal(msg.data.replace(/\r?\n/g, '\r\n'));
-          set((s) => ({ outputLog: s.outputLog + msg.data }));
+          set((s) => ({ outputLog: appendBoundedLog(s.outputLog, msg.data) }));
           break;
 
         case 'stderr':
           writeToTerminal(`\x1b[31m${msg.data.replace(/\r?\n/g, '\r\n')}\x1b[0m`);
-          set((s) => ({ outputLog: s.outputLog + msg.data }));
+          set((s) => ({ outputLog: appendBoundedLog(s.outputLog, msg.data) }));
           break;
 
         case 'diagnostics':

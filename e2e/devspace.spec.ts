@@ -232,4 +232,54 @@ public class Main {
 
     fs.rmSync(zipPath, { force: true });
   });
+
+  test('Task 3: Live browser JDWP debugging workflow (breakpoint, variables, watch, resume)', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByTestId('new-project-dsa').click();
+    await page.locator('#project-name-input').fill('DebugE2E');
+    await page.getByRole('button', { name: /Create Project/i }).click();
+
+    const monaco = page.locator('.monaco-editor').first();
+    await expect(monaco).toBeVisible({ timeout: 15_000 });
+
+    const debugCode = `public class Main {
+    public static void main(String[] args) {
+        int a = 12;
+        int b = 30;
+        int total = a + b;
+        System.out.println("TOTAL=" + total);
+    }
+}`;
+    await monaco.click();
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
+    await page.keyboard.press('Backspace');
+    await page.evaluate((code) => {
+      window.dispatchEvent(new CustomEvent('devspace:insert-code', { detail: code }));
+    }, debugCode);
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
+
+    // Click line number 6 in Monaco gutter to set breakpoint on System.out.println
+    const line6 = page.locator('.line-numbers', { hasText: /^6$/ }).first();
+    await expect(line6).toBeVisible();
+    await line6.click({ force: true });
+    await expect(page.locator('.devspace-breakpoint-glyph')).toBeVisible();
+
+    // Launch JDWP debugger from TopBar
+    await page.getByTestId('btn-debug').click();
+
+    // Verify Debug panel pauses at line 6 and displays real local variables
+    await expect(page.getByText(/Paused at Main\.main:6/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('li', { hasText: 'total' }).filter({ hasText: '42' })).toBeVisible();
+
+    // Add watch expression `total * 2` and verify real JVM evaluation `84`
+    await page.getByPlaceholder('Add expression (e.g. sum * 2)').fill('total * 2');
+    await page.getByTitle('Add watch expression').click();
+    await expect(page.getByText('84', { exact: true })).toBeVisible({ timeout: 10_000 });
+
+    // Continue to completion
+    await page.getByTitle('Continue').click();
+    await expect(page.getByTestId('debug-panel-launch')).toBeVisible({ timeout: 10_000 });
+  });
 });
