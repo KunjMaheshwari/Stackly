@@ -60,10 +60,14 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md), [EXECUTION_ENGINE.md](./EXECUTION_ENGI
 ```bash
 git clone https://github.com/KunjMaheshwari/Stackly.git
 cd Stackly
-npm install
-npm run build --workspace=shared
+npm run setup
 npm run dev
 ```
+
+`npm run setup` installs workspace dependencies, builds the shared package, and
+creates `server/.env` from `.env.example` when it is missing. Review the generated
+file before starting the development servers. Existing `server/.env` files are
+never overwritten.
 
 Open http://localhost:5173. The backend listens on port 4000 by default.
 
