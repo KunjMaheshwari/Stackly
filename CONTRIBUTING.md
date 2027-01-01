@@ -16,10 +16,12 @@ Requirements: Node.js 20+, npm, and OpenJDK 21. Docker Engine and Docker Compose
 ```bash
 git clone https://github.com/KunjMaheshwari/Stackly.git
 cd Stackly
-npm install
-npm run build --workspace=shared
+npm run setup
 npm run dev
 ```
+
+The setup command installs dependencies, builds the shared workspace, and creates
+`server/.env` from `.env.example` only when that file does not already exist.
 
 The frontend runs at `http://localhost:5173`; the backend defaults to port `4000`.
 
